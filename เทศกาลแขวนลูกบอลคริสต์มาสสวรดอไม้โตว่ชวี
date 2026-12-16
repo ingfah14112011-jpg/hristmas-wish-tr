@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <!-- =========================================================================
+         สวนดอกไม้โตชิลูกบอลคริสต์มาส - สวนดอกไม้โตชิคริสต์มาส
+         (Toshi's Christmas Flower Garden - Interactive Ornament Tree)
+         ========================================================================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ชื่อหน้าเว็บและหัวข้อลิงก์หลัก: แขวนบอลขอพรในวันคริสต์มาส | สวนดอกไม้โตว่าชวี -->
+    <title>แขวนบอลขอพรในวันคริสต์มาส</title>
+    
+    <!-- Google Fonts: Prompt และ Mali สำหรับภาษาไทยที่อบอุ่นและน่ารัก -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:ital,wght@0,400;0,600;0,700;1,400&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tone.js สำหรับเสียงกระดิ่งคริสต์มาสเบาๆ เวลาแขวนลูกบอลหรือกดหัวใจ (ไม่ใช้ไฟล์เสียงภายนอก) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                        cute: ['Mali', 'cursive'],
+                    },
+                    colors: {
+                        toshi: {
+                            pinkLight: '#FFE4F0',
+                            pink: '#FF9EC7',
+                            roseGold: '#E899A8',
+                            magenta: '#D9468F',
+                            lavenderLight: '#F3E8FF',
+                            lavender: '#C084FC',
+                            amethyst: '#7E22CE',
+                            nightTop: '#1A0B2E',
+                            nightMid: '#2D1346',
+                            nightBot: '#461A54'
+                        }
+                    },
+                    animation: {
+                        'sway': 'sway 4s ease-in-out infinite',
+                        'twinkle': 'twinkle 2.5s ease-in-out infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        sway: {
+                            '0%, 100%': { transform: 'rotate(-4deg)' },
+                            '50%': { transform: 'rotate(4deg)' },
+                        },
+                        twinkle: {
+                            '0%, 100%': { opacity: '0.3', transform: 'scale(0.8)' },
+                            '50%': { opacity: '1', transform: 'scale(1.2)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { filter: 'drop-shadow(0 0 8px rgba(255, 158, 199, 0.6))' },
+                            '50%': { filter: 'drop-shadow(0 0 18px rgba(216, 180, 254, 0.9))' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* สวนดอกไม้โตชิลูกบอลคริสต์มาส - สไตล์เพิ่มเติมสำหรับเอฟเฟกต์พิเศษ */
+        body {
+            background: radial-gradient(circle at 50% 20%, #3B185F 0%, #240D3D 50%, #120621 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #FFF5FA;
+        }
+
+        /* Glassmorphism โทนชมพู-ม่วง */
+        .glass-pink {
+            background: rgba(45, 19, 70, 0.65);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 182, 217, 0.28);
+            box-shadow: 0 8px 32px rgba(217, 70, 143, 0.22);
+        }
+
+        .glass-card-light {
+            background: linear-gradient(135deg, rgba(255, 240, 248, 0.95) 0%, rgba(245, 232, 255, 0.95) 100%);
+            backdrop-filter: blur(16px);
+            border: 2px solid rgba(255, 179, 217, 0.7);
+            box-shadow: 0 20px 50px rgba(26, 11, 46, 0.6), 0 0 25px rgba(255, 158, 199, 0.4);
+        }
+
+        /* จุดแขวนลูกบอลหมุนแกว่งจากจุดขั้วด้านบน */
+        .ornament-hanger {
+            transform-origin: 50% 0%;
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+        }
+
+        .ornament-hanger:hover {
+            z-index: 40 !important;
+            filter: drop-shadow(0 0 15px rgba(255, 214, 236, 0.95));
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1A0B2E;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(to bottom, #FF9EC7, #C084FC);
+            border-radius: 9999px;
+        }
+
+        /* เอฟเฟกต์แสงไฟบนต้นไม้ */
+        .fairy-light {
+            animation: twinkle var(--dur, 2.5s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+    </style>
+</head>
+<body class="relative selection:bg-pink-400 selection:text-white">
+
+    <!-- Canvas เอฟเฟกต์หิมะสีชมพู กลีบดอกไม้เรืองแสง และประกายไฟ Bokeh ชมพู-ม่วง -->
+    <canvas id="garden-particles" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- แสงออร่าพื้นหลังนุ่มนวล -->
+    <div class="fixed top-10 left-1/4 w-72 h-72 bg-pink-500/20 rounded-full blur-[100px] pointer-events-none z-0"></div>
+    <div class="fixed bottom-10 right-1/4 w-80 h-80 bg-purple-500/20 rounded-full blur-[110px] pointer-events-none z-0"></div>
+
+    <!-- =========================================================================
+         ส่วนหัวของเว็บไซต์ (Header) - สวนดอกไม้โตชิคริสต์มาส
+         ========================================================================= -->
+    <header class="relative z-20 pt-5 pb-3 px-4 sm:px-8">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- โลโก้และชื่อสวนดอกไม้โตชิคริสต์มาส -->
+            <div class="text-center md:text-left flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-400 via-rose-300 to-purple-500 p-0.5 shadow-lg shadow-pink-500/30 flex-shrink-0 animate-float">
+                    <div class="w-full h-full bg-[#240D3D] rounded-[14px] flex items-center justify-center text-2xl">
+                        🌸
+                    </div>
+                </div>
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/20 border border-pink-300/30 text-pink-200 text-xs font-medium mb-1">
+                        <span>✨ Merry Christmas & Happy New Year</span>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-pink-200 via-rose-200 to-purple-200 bg-clip-text text-transparent drop-shadow-sm font-cute">
+                        แขวนบอลขอพรในวันคริสต์มาส
+                    </h1>
+                    <p class="text-xs sm:text-sm text-pink-200/80">
+                        เทศกาลแขวนบอลคริสต์มาส • สวนดอกไม้โตว่าชวี
+                    </p>
+                </div>
+            </div>
+
+            <!-- ปุ่มควบคุมและสถิติ -->
+            <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+                <!-- ปุ่มเปิด-ปิดเสียงกระดิ่ง -->
+                <button id="sound-toggle-btn" onclick="toggleSound()" title="เปิด/ปิดเสียงกระดิ่ง"
+                    class="p-2.5 rounded-2xl glass-pink text-pink-200 hover:text-white hover:border-pink-300 transition active:scale-95 flex items-center gap-1.5 text-sm">
+                    <i data-lucide="volume-2" id="sound-icon" class="w-4 h-4 text-pink-300"></i>
+                    <span class="hidden sm:inline text-xs" id="sound-label">เสียงกระดิ่ง</span>
+                </button>
+
+                <!-- ปุ่มดูรายการคำขอพรทั้งหมด -->
+                <button onclick="openWishesListModal()"
+                    class="px-3.5 py-2.5 rounded-2xl glass-pink text-pink-100 hover:bg-pink-500/25 transition active:scale-95 flex items-center gap-2 text-sm font-medium">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-purple-300"></i>
+                    <span>คำขอพรทั้งหมด (<span id="total-count-badge">0</span>)</span>
+                </button>
+
+                <!-- ปุ่มหลัก: สร้างและแขวนลูกบอลของฉัน -->
+                <button onclick="openCreatorModal()"
+                    class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-pink-500 via-rose-400 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white font-semibold shadow-lg shadow-pink-500/40 hover:shadow-pink-400/60 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center gap-2 text-sm sm:text-base">
+                    <i data-lucide="plus-circle" class="w-5 h-5"></i>
+                    <span>สร้างและแขวนลูกบอลของฉัน</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================================
+         แถบควบคุมการเปลี่ยนหน้าต้นไม้ & ค้นหาชื่อ (กรณีมีลูกบอลหลายลูก)
+         ========================================================================= -->
+    <div class="relative z-20 max-w-4xl mx-auto px-4 mt-1 mb-2">
+        <div class="glass-pink rounded-2xl px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <!-- ช่องค้นหาชื่อ -->
+            <div class="relative w-full sm:w-64">
+                <i data-lucide="search" class="w-4 h-4 text-pink-300 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                    placeholder="ค้นหาชื่อเจ้าของลูกบอล..."
+                    class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-white/10 border border-pink-300/25 text-sm text-white placeholder-pink-200/50 focus:outline-none focus:border-pink-300">
+            </div>
+
+            <!-- ตัวสลับหน้าต้นไม้ (Pagination) -->
+            <div class="flex items-center gap-2 text-xs sm:text-sm text-pink-100">
+                <button id="prev-page-btn" onclick="changeTreePage(-1)"
+                    class="p-1.5 rounded-xl bg-white/10 hover:bg-pink-500/30 disabled:opacity-40 disabled:pointer-events-none transition">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <span class="px-2 font-medium">
+                    ต้นที่ <span id="current-page-text" class="text-pink-300 font-bold">1</span> / <span id="total-pages-text">1</span>
+                </span>
+                <button id="next-page-btn" onclick="changeTreePage(1)"
+                    class="p-1.5 rounded-xl bg-white/10 hover:bg-pink-500/30 disabled:opacity-40 disabled:pointer-events-none transition">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- คำแนะนำสั้นๆ -->
+            <div class="text-xs text-pink-200/80 hidden lg:flex items-center gap-1.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-pink-400 animate-ping"></span>
+                <span>คลิกที่ลูกบอลบนต้นไม้เพื่ออ่านคำขอพร</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         พื้นที่หลัก: ต้นคริสต์มาสสวนดอกไม้โตชิ (Interactive Christmas Tree)
+         ========================================================================= -->
+    <main class="relative z-10 flex flex-col items-center justify-center px-2 pb-16 pt-2">
+        
+        <!-- กรอบแสดงต้นคริสต์มาสขนาดใหญ่ตรงกลาง -->
+        <div id="tree-stage" class="relative w-full max-w-[680px] aspect-[4/4.7] sm:aspect-[4/4.5] select-none flex items-center justify-center">
+            
+            <!-- SVG ต้นคริสต์มาสโทนชมพู-ม่วง-ขาวหิมะ ประดับดอกไม้และแสงไฟ -->
+            <svg viewBox="0 0 600 680" class="w-full h-full drop-shadow-[0_15px_35px_rgba(255,158,199,0.25)] overflow-visible" id="christmas-tree-svg">
+                <defs>
+                    <!-- ไล่เฉดสีพุ่มต้นคริสต์มาสโทนชมพู-ม่วงแฟนตาซี -->
+                    <linearGradient id="treeLayer1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#F9A8D4"/>
+                        <stop offset="50%" stop-color="#D8B4FE"/>
+                        <stop offset="100%" stop-color="#9333EA"/>
+                    </linearGradient>
+                    <linearGradient id="treeLayer2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#F472B6"/>
+                        <stop offset="55%" stop-color="#C084FC"/>
+                        <stop offset="100%" stop-color="#6B21A8"/>
+                    </linearGradient>
+                    <linearGradient id="treeLayer3" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#EC4899"/>
+                        <stop offset="50%" stop-color="#A855F7"/>
+                        <stop offset="100%" stop-color="#4C1D95"/>
+                    </linearGradient>
+                    <linearGradient id="snowCap" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+                        <stop offset="100%" stop-color="#FCE7F3" stop-opacity="0.65"/>
+                    </linearGradient>
+                    <linearGradient id="trunkGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#581C87"/>
+                        <stop offset="50%" stop-color="#831843"/>
+                        <stop offset="100%" stop-color="#4C1D95"/>
+                    </linearGradient>
+                    <radialGradient id="starGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFFBEB" stop-opacity="1"/>
+                        <stop offset="45%" stop-color="#FBCFE8" stop-opacity="0.7"/>
+                        <stop offset="100%" stop-color="#E879F9" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+
+                <!-- ฐานพื้นหิมะสีชมพูพาสเทลและสวนดอกไม้รอบโคนต้น -->
+                <ellipse cx="300" cy="635" rx="235" ry="32" fill="url(#snowCap)" opacity="0.35"/>
+                <ellipse cx="300" cy="632" rx="185" ry="22" fill="#FBCFE8" opacity="0.45"/>
+
+                <!-- ลำต้นไม้ -->
+                <path d="M272 565 L328 565 L336 632 Q300 642 264 632 Z" fill="url(#trunkGrad)" />
+                
+                <!-- พุ่มชั้นที่ 4 (ล่างสุด - กว้างที่สุด) -->
+                <path d="M300 355 C220 430, 125 515, 78 565 C135 582, 195 572, 235 582 C275 592, 325 592, 365 582 C405 572, 465 582, 522 565 C475 515, 380 430, 300 355 Z" fill="url(#treeLayer3)"/>
+                <!-- หิมะโปรยปลายพุ่มชั้น 4 -->
+                <path d="M78 565 C105 575, 130 568, 155 574 C128 552, 102 542, 78 565 Z" fill="url(#snowCap)"/>
+                <path d="M522 565 C495 575, 470 568, 445 574 C472 552, 498 542, 522 565 Z" fill="url(#snowCap)"/>
+
+                <!-- พุ่มชั้นที่ 3 -->
+                <path d="M300 255 C230 325, 155 400, 112 455 C165 470, 215 462, 250 470 C285 478, 315 478, 350 470 C385 462, 435 470, 488 455 C445 400, 370 325, 300 255 Z" fill="url(#treeLayer2)"/>
+                <path d="M112 455 C138 464, 160 458, 180 462 C158 442, 135 434, 112 455 Z" fill="url(#snowCap)"/>
+                <path d="M488 455 C462 464, 440 458, 420 462 C442 442, 465 434, 488 455 Z" fill="url(#snowCap)"/>
+
+                <!-- พุ่มชั้นที่ 2 -->
+                <path d="M300 165 C245 225, 185 290, 148 345 C195 358, 235 352, 265 358 C290 364, 310 364, 335 358 C365 352, 405 358, 452 345 C415 290, 355 225, 300 165 Z" fill="url(#treeLayer1)"/>
+                <path d="M148 345 C170 353, 190 348, 208 352 C188 334, 168 328, 148 345 Z" fill="url(#snowCap)"/>
+                <path d="M452 345 C430 353, 410 348, 392 352 C412 334, 432 328, 452 345 Z" fill="url(#snowCap)"/>
+
+                <!-- พุ่มชั้นที่ 1 (ยอดบน) -->
+                <path d="M300 82 C260 130, 215 185, 188 232 C225 242, 260 238, 300 244 C340 238, 375 242, 412 232 C385 185, 340 130, 300 82 Z" fill="url(#treeLayer1)"/>
+                <path d="M300 82 C282 105, 265 125, 255 142 C272 136, 286 144, 300 138 C314 144, 328 136, 345 142 C335 125, 318 105, 300 82 Z" fill="url(#snowCap)"/>
+
+                <!-- สายรุ้งริบบิ้นลูกปัดโรสโกลด์พาดผ่านต้นไม้ -->
+                <path d="M225 195 Q300 235 385 205" fill="none" stroke="#FBCFE8" stroke-width="3" stroke-dasharray="6 6" opacity="0.85"/>
+                <path d="M175 305 Q300 360 432 315" fill="none" stroke="#FDE68A" stroke-width="3.5" stroke-dasharray="7 7" opacity="0.85"/>
+                <path d="M135 420 Q300 485 468 425" fill="none" stroke="#FBCFE8" stroke-width="4" stroke-dasharray="8 8" opacity="0.85"/>
+                <path d="M100 530 Q300 600 500 535" fill="none" stroke="#E9D5FF" stroke-width="4" stroke-dasharray="8 8" opacity="0.85"/>
+
+                <!-- ดอกซากุระและดอกไม้ประดับบนต้นคริสต์มาสโตชิ -->
+                <g id="tree-flowers" opacity="0.9">
+                    <text x="245" y="165" font-size="18">🌸</text>
+                    <text x="342" y="185" font-size="16">🌺</text>
+                    <text x="195" y="280" font-size="20">🌸</text>
+                    <text x="392" y="295" font-size="19">🌸</text>
+                    <text x="292" y="265" font-size="17">💮</text>
+                    <text x="150" y="400" font-size="22">🌸</text>
+                    <text x="435" y="410" font-size="21">🌺</text>
+                    <text x="285" y="385" font-size="18">🌸</text>
+                    <text x="115" y="515" font-size="22">💮</text>
+                    <text x="470" y="520" font-size="22">🌸</text>
+                    <!-- ดอกไม้ริมโคนต้น -->
+                    <text x="170" y="632" font-size="20">🌸</text>
+                    <text x="210" y="640" font-size="18">🌷</text>
+                    <text x="375" y="638" font-size="20">🌸</text>
+                    <text x="415" y="630" font-size="18">🌷</text>
+                </g>
+
+                <!-- หลอดไฟกระพริบสีชมพู-ม่วง-ทอง -->
+                <g id="fairy-lights-layer">
+                    <circle cx="265" cy="145" r="4.5" fill="#FDE047" class="fairy-light" style="--dur:2.1s;--delay:0.2s"/>
+                    <circle cx="330" cy="155" r="4.5" fill="#F472B6" class="fairy-light" style="--dur:2.7s;--delay:0.7s"/>
+                    <circle cx="215" cy="240" r="5" fill="#E879F9" class="fairy-light" style="--dur:1.9s;--delay:0.4s"/>
+                    <circle cx="305" cy="220" r="4.5" fill="#FFFBEB" class="fairy-light" style="--dur:2.4s;--delay:1.1s"/>
+                    <circle cx="380" cy="245" r="5" fill="#FDE047" class="fairy-light" style="--dur:2.2s;--delay:0.1s"/>
+                    <circle cx="170" cy="350" r="5.5" fill="#F472B6" class="fairy-light" style="--dur:2.6s;--delay:0.9s"/>
+                    <circle cx="255" cy="330" r="5" fill="#C084FC" class="fairy-light" style="--dur:2.0s;--delay:0.3s"/>
+                    <circle cx="350" cy="335" r="5" fill="#FDE047" class="fairy-light" style="--dur:2.8s;--delay:1.3s"/>
+                    <circle cx="425" cy="355" r="5.5" fill="#F9A8D4" class="fairy-light" style="--dur:2.3s;--delay:0.5s"/>
+                    <circle cx="130" cy="465" r="5.5" fill="#E879F9" class="fairy-light" style="--dur:2.5s;--delay:0.8s"/>
+                    <circle cx="220" cy="445" r="5" fill="#FDE047" class="fairy-light" style="--dur:2.1s;--delay:0.2s"/>
+                    <circle cx="300" cy="455" r="5.5" fill="#F472B6" class="fairy-light" style="--dur:2.9s;--delay:1.0s"/>
+                    <circle cx="385" cy="448" r="5" fill="#FFFBEB" class="fairy-light" style="--dur:2.2s;--delay:0.6s"/>
+                    <circle cx="465" cy="470" r="5.5" fill="#C084FC" class="fairy-light" style="--dur:2.4s;--delay:1.4s"/>
+                    <circle cx="155" cy="555" r="5.5" fill="#FDE047" class="fairy-light" style="--dur:2.3s;--delay:0.4s"/>
+                    <circle cx="250" cy="560" r="5.5" fill="#F472B6" class="fairy-light" style="--dur:2.7s;--delay:0.9s"/>
+                    <circle cx="355" cy="560" r="5.5" fill="#E879F9" class="fairy-light" style="--dur:2.0s;--delay:0.1s"/>
+                    <circle cx="445" cy="555" r="5.5" fill="#FDE047" class="fairy-light" style="--dur:2.6s;--delay:1.2s"/>
+                </g>
+
+                <!-- ดาวประกายแสงบนยอดต้นคริสต์มาส -->
+                <g class="animate-pulse-glow">
+                    <circle cx="300" cy="65" r="48" fill="url(#starGlow)"/>
+                    <polygon points="300,25 311,51 339,54 318,72 324,100 300,85 276,100 282,72 261,54 289,51"
+                             fill="#FDE68A" stroke="#FFFBEB" stroke-width="2" stroke-linejoin="round"/>
+                    <circle cx="300" cy="65" r="8" fill="#FFFFFF" opacity="0.9"/>
+                </g>
+            </svg>
+
+            <!-- Layer สำหรับวางลูกบอลคริสต์มาสทั้งหมด (Overlay ทับบนตำแหน่งต้นไม้แบบ Responsive %) -->
+            <div id="ornaments-container" class="absolute inset-0 pointer-events-none">
+                <!-- ลูกบอลคริสต์มาสจะถูกเรนเดอร์ที่นี่ผ่าน JavaScript -->
+            </div>
+
+            <!-- สถานะกำลังโหลดข้อมูล -->
+            <div id="loading-overlay" class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <div class="glass-pink px-5 py-3 rounded-2xl flex items-center gap-3 text-pink-100 text-sm shadow-xl">
+                    <div class="w-5 h-5 border-2 border-pink-300 border-t-transparent rounded-full animate-spin"></div>
+                    <span>กำลังเปิดไฟสวนดอกไม้โตชิ...</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ปุ่มลอยด้านล่างสำหรับมือถือ -->
+        <div class="mt-4 text-center">
+            <p class="text-xs text-pink-200/75">
+                🌸 แขวนบอลขอพรในวันคริสต์มาส • ร่วมส่งคำอธิษฐานและกำลังใจให้ทุกคนได้ตลอดเวลา
+            </p>
+        </div>
+    </main>
+
+    <!-- =========================================================================
+         ส่วนท้ายหน้าเว็บด้านล่างสุด (Footer)
+         เทศกาลแขวนบอลคริสต์มาส - สวนดอกไม้โตว่าชวี
+         ========================================================================= -->
+    <footer class="relative z-20 mt-4 pb-8 pt-6 px-4">
+        <div class="max-w-3xl mx-auto glass-pink rounded-3xl px-6 py-5 text-center border border-pink-300/35 shadow-lg">
+            <div class="inline-flex items-center gap-2 text-xs text-pink-200/85 mb-1">
+                <span>🎄</span>
+                <span>🌸</span>
+                <span>✨</span>
+            </div>
+            <p class="text-base sm:text-lg font-bold font-cute bg-gradient-to-r from-pink-200 via-rose-200 to-purple-200 bg-clip-text text-transparent">
+                เทศกาลแขวนบอลคริสต์มาส
+            </p>
+            <p class="text-sm sm:text-base font-semibold font-cute text-pink-100 mt-0.5">
+                สวนดอกไม้โตว่าชวี
+            </p>
+            <p class="text-[11px] text-pink-200/70 mt-1.5">
+                แขวนบอลขอพรในวันคริสต์มาส • ร่วมแบ่งปันความสุขและคำขอพรในคืนฤดูหนาวสีชมพู-ม่วง
+            </p>
+        </div>
+    </footer>
+
+    <!-- =========================================================================
+         MODAL 1: หน้าต่างสร้างและตกแต่งลูกบอลคริสต์มาส (Ornament Customizer)
+         ========================================================================= -->
+    <div id="creator-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-black/70 backdrop-blur-sm overflow-y-auto">
+        <div class="glass-card-light text-slate-800 w-full max-w-3xl rounded-3xl overflow-hidden my-auto animate-[fadeIn_0.25s_ease-out]">
+            
+            <!-- ส่วนหัว Modal -->
+            <div class="bg-gradient-to-r from-pink-500 via-rose-400 to-purple-500 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🎄</span>
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-bold font-cute">ออกแบบลูกบอลคริสต์มาสของคุณ</h2>
+                        <p class="text-xs text-pink-100">ตกแต่งตามสไตล์ของคุณแล้วนำไปแขวนบนต้นไม้โตชิ</p>
+                    </div>
+                </div>
+                <button onclick="closeCreatorModal()" class="p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- เนื้อหา Modal: แบ่ง 2 คอลัมน์ (ซ้าย: ตัวอย่างลูกบอลสด / ขวา: เครื่องมือตกแต่ง) -->
+            <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 max-h-[82vh] overflow-y-auto">
+                
+                <!-- คอลัมน์ซ้าย: พรีวิวลูกบอลแบบเรียลไทม์ -->
+                <div class="md:col-span-5 flex flex-col items-center justify-between bg-gradient-to-b from-[#2B124C] to-[#4A1C6B] rounded-2xl p-5 border-2 border-pink-300/60 shadow-inner relative overflow-hidden">
+                    <div class="text-xs font-medium text-pink-200 bg-white/10 px-3 py-1 rounded-full z-10">
+                        ✨ ตัวอย่างลูกบอลของคุณ
+                    </div>
+
+                    <!-- พื้นที่แสดง SVG ลูกบอลขนาดใหญ่ -->
+                    <div class="my-4 relative flex items-center justify-center w-48 h-56 animate-sway ornament-hanger">
+                        <div id="ornament-preview-box" class="w-full h-full flex items-center justify-center">
+                            <!-- เรนเดอร์ SVG ลูกบอลตัวอย่างที่นี่ -->
+                        </div>
+                    </div>
+
+                    <!-- เลือกตำแหน่งแขวนบนต้นไม้ -->
+                    <div class="w-full z-10 text-center">
+                        <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 border border-pink-300/30 text-pink-100 text-xs">
+                            <i data-lucide="move" class="w-3.5 h-3.5 text-pink-300"></i>
+                            <span>ขั้นตอนถัดไป: ลากวางตำแหน่งบนต้นไม้ได้ตามใจชอบ!</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- คอลัมน์ขวา: ตัวเลือกปรับแต่งทั้งหมด -->
+                <div class="md:col-span-7 space-y-4">
+                    
+                    <!-- 1. เลือกรูปทรง (Shapes) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-purple-950 mb-1.5">1. เลือกรูปทรงลูกบอล</label>
+                        <div class="grid grid-cols-5 gap-2" id="shape-options">
+                            <!-- สร้างปุ่มรูปทรงผ่าน JS -->
+                        </div>
+                    </div>
+
+                    <!-- 2. เลือกโทนสีและลวดลาย (Colors & Patterns) -->
+                    <div>
+                        <label class="block text-sm font-semibold text-purple-950 mb-1.5">2. เลือกสีและประกาย</label>
+                        <div class="grid grid-cols-4 sm:grid-cols-7 gap-2" id="color-options">
+                            <!-- สร้างปุ่มสีผ่าน JS -->
+                        </div>
+                    </div>
+
+                    <!-- 3. เลือกสติกเกอร์/ไอคอนตกแต่ง (Decorations) -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-sm font-semibold text-purple-950">3. ไอคอนตกแต่งบนลูกบอล</label>
+                            <span class="text-xs text-pink-600 font-medium" id="deco-style-label">รูปแบบ: วางล้อมรอบ</span>
+                        </div>
+                        <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" id="deco-options">
+                            <!-- สร้างปุ่มสติกเกอร์ผ่าน JS -->
+                        </div>
+                        
+                        <!-- ปรับขนาดและการจัดวางของตกแต่ง -->
+                        <div class="mt-2.5 flex flex-wrap items-center gap-3 bg-pink-100/70 p-2.5 rounded-xl border border-pink-200">
+                            <div class="flex items-center gap-2 flex-1 min-w-[140px]">
+                                <span class="text-xs text-purple-900 font-medium whitespace-nowrap">ขนาดไอคอน:</span>
+                                <input type="range" id="deco-size-slider" min="14" max="34" value="22" oninput="updateCustomState('decoSize', this.value)"
+                                    class="w-full accent-pink-500 cursor-pointer">
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs text-purple-900 font-medium">การจัดวาง:</span>
+                                <button type="button" onclick="updateCustomState('decoLayout', 'ring')" id="layout-ring-btn"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-medium bg-pink-500 text-white transition">ล้อมรอบ</button>
+                                <button type="button" onclick="updateCustomState('decoLayout', 'topBottom')" id="layout-tb-btn"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-purple-900 border border-pink-200 transition">บน-ล่าง</button>
+                                <button type="button" onclick="updateCustomState('decoLayout', 'single')" id="layout-single-btn"
+                                    class="px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-purple-900 border border-pink-200 transition">เดี่ยว</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. กรอกชื่อและคำขอพร -->
+                    <div class="grid grid-cols-1 gap-3 pt-1">
+                        <div>
+                            <label for="owner-name-input" class="block text-sm font-semibold text-purple-950 mb-1">
+                                4. ชื่อของคุณ (แสดงเป็นป้ายชื่อด้านล่างลูกบอล) <span class="text-rose-500">*</span>
+                            </label>
+                            <input type="text" id="owner-name-input" maxlength="16" oninput="updateCustomState('name', this.value)"
+                                placeholder="เช่น โตชิ, น้องมิ้นท์, Alice (สูงสุด 16 ตัวอักษร)"
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm text-slate-800">
+                        </div>
+                        <div>
+                            <label for="wish-text-input" class="block text-sm font-semibold text-purple-950 mb-1">
+                                5. คำขอพร / คำอวยพรคริสต์มาส <span class="text-rose-500">*</span>
+                            </label>
+                            <textarea id="wish-text-input" rows="2" maxlength="180" oninput="updateCustomState('wish', this.value)"
+                                placeholder="เขียนคำอธิษฐานหรือคำอวยพรดีๆ ในเทศกาลคริสต์มาสนี้..."
+                                class="w-full px-3.5 py-2 rounded-xl bg-white border-2 border-pink-200 focus:border-pink-500 focus:outline-none text-sm text-slate-800 resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- กล่องแจ้งเตือนข้อผิดพลาดในฟอร์ม (แทน alert) -->
+                    <div id="form-error-box" class="hidden px-3.5 py-2 rounded-xl bg-rose-100 border border-rose-300 text-rose-700 text-xs font-medium">
+                    </div>
+
+                    <!-- ปุ่มไปสู่ขั้นตอนเลือกตำแหน่งแขวนบนต้นไม้ -->
+                    <div class="pt-2 flex items-center justify-end gap-3">
+                        <button type="button" onclick="closeCreatorModal()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium text-sm transition">
+                            ยกเลิก
+                        </button>
+                        <button type="button" id="proceed-placement-btn" onclick="startPlacementMode()"
+                            class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 via-rose-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-semibold text-sm shadow-lg shadow-pink-500/30 transition flex items-center gap-2">
+                            <i data-lucide="move" class="w-4 h-4"></i>
+                            <span>เลือกตำแหน่งแขวนบนต้นไม้</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         PLACEMENT OVERLAY: โหมดลากวางหรือแตะเลือกตำแหน่งแขวนลูกบอลบนต้นไม้
+         ========================================================================= -->
+    <div id="placement-banner" class="fixed top-4 left-1/2 -translate-x-1/2 z-40 hidden w-[94%] max-w-xl">
+        <div class="glass-pink rounded-3xl p-4 border-2 border-pink-300/80 shadow-[0_10px_40px_rgba(217,70,143,0.5)] text-center space-y-2.5">
+            <div class="flex items-center justify-center gap-2 text-pink-100 font-bold text-sm sm:text-base font-cute">
+                <span class="animate-bounce">✨</span>
+                <span>ลากลูกบอลของคุณ หรือแตะจุดบนต้นไม้เพื่อเลือกที่แขวน</span>
+            </div>
+            <p class="text-xs text-pink-200/90">
+                สามารถขยับได้ทั้งบนคอมพิวเตอร์และหน้าจอมือถือ • เมื่อได้จุดที่ถูกใจแล้วกดยืนยันด้านล่าง
+            </p>
+            <div class="flex items-center justify-center gap-2.5 pt-1">
+                <button type="button" onclick="cancelPlacementMode()"
+                    class="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-pink-100 text-xs sm:text-sm font-medium transition">
+                    ← กลับไปแก้ไขลูกบอล
+                </button>
+                <button type="button" id="confirm-placement-btn" onclick="confirmAndSavePlacement()"
+                    class="px-5 py-2 rounded-xl bg-gradient-to-r from-pink-500 via-rose-400 to-purple-500 hover:from-pink-400 hover:to-purple-400 text-white text-xs sm:text-sm font-bold shadow-lg shadow-pink-500/40 transition flex items-center gap-1.5">
+                    <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                    <span>ยืนยันการแขวนลูกบอล</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 2: การ์ดแสดงรายละเอียดลูกบอลและคำขอพรเมื่อคลิกที่ลูกบอล
+         ========================================================================= -->
+    <div id="wish-detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-card-light text-slate-800 w-full max-w-md rounded-3xl overflow-hidden shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+            
+            <!-- ปุ่มปิด -->
+            <button onclick="closeWishDetailModal()" class="absolute top-3.5 right-3.5 z-20 p-2 rounded-full bg-white/80 hover:bg-white text-purple-900 shadow transition">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <!-- ส่วนบนแสดงลูกบอลของเจ้าของ -->
+            <div class="bg-gradient-to-b from-[#2A1047] via-[#461A6E] to-[#6B21A8] pt-6 pb-5 px-6 flex flex-col items-center relative">
+                <span class="text-[11px] uppercase tracking-wider text-pink-200 bg-white/10 px-3 py-0.5 rounded-full mb-2">
+                    🌸 สวนดอกไม้โตชิคริสต์มาส
+                </span>
+                <div id="detail-ornament-preview" class="w-36 h-44 flex items-center justify-center animate-sway ornament-hanger">
+                    <!-- แสดง SVG ลูกบอล -->
+                </div>
+            </div>
+
+            <!-- ส่วนล่างแสดงชื่อและคำขอพร -->
+            <div class="p-6 text-center space-y-4">
+                <div>
+                    <p class="text-xs text-pink-600 font-medium">คำขอพรคริสต์มาสจาก</p>
+                    <h3 id="detail-owner-name" class="text-2xl font-bold text-purple-950 font-cute mt-0.5">ชื่อเจ้าของ</h3>
+                    <p id="detail-timestamp" class="text-[11px] text-slate-400 mt-0.5"></p>
+                </div>
+
+                <!-- กล่องข้อความคำขอพร -->
+                <div class="bg-white/85 rounded-2xl p-4 border border-pink-200 shadow-inner relative">
+                    <span class="text-2xl text-pink-300 absolute top-1 left-3 font-serif">“</span>
+                    <p id="detail-wish-text" class="text-slate-700 text-sm sm:text-base leading-relaxed font-medium px-3 py-1 break-words">
+                        คำขอพร...
+                    </p>
+                    <span class="text-2xl text-pink-300 absolute bottom-0 right-3 font-serif">”</span>
+                </div>
+
+                <!-- ปุ่มกดส่งหัวใจ / กำลังใจ -->
+                <div class="pt-1 flex items-center justify-center">
+                    <button id="like-wish-btn" onclick="sendHeartToCurrentWish()"
+                        class="group px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 text-white font-semibold text-sm shadow-md shadow-pink-400/40 transition transform active:scale-90 flex items-center gap-2">
+                        <span class="text-lg group-hover:scale-125 transition-transform">💖</span>
+                        <span>ส่งหัวใจให้คำขอพรนี้</span>
+                        <span id="detail-likes-count" class="bg-white/25 px-2.5 py-0.5 rounded-full text-xs font-bold">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL 3: รายการคำขอพรทั้งหมดในสวนดอกไม้โตชิ (All Wishes Directory)
+         ========================================================================= -->
+    <div id="wishes-list-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+        <div class="glass-card-light text-slate-800 w-full max-w-2xl rounded-3xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-gradient-to-r from-purple-600 via-pink-500 to-rose-400 px-6 py-4 flex items-center justify-between text-white">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">💌</span>
+                    <h2 class="text-lg font-bold font-cute">สมุดรวมคำขอพร สวนดอกไม้โตชิคริสต์มาส</h2>
+                </div>
+                <button onclick="closeWishesListModal()" class="p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="wishes-list-container" class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+                <!-- รายการการ์ดคำขอพรทั้งหมด -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification แจ้งเตือนมุมล่างขวา -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================================
+         JAVASCRIPT LOGIC & FIREBASE REALTIME INTEGRATION
+         สวนดอกไม้โตชิลูกบอลคริสต์มาส - สวนดอกไม้โตชิคริสต์มาส
+         ========================================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, addDoc, updateDoc, onSnapshot, increment, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // -------------------------------------------------------------------------
+        // 1. การตั้งค่าตัวเลือกการออกแบบลูกบอล (Shapes, Colors, Stickers)
+        //    สวนดอกไม้โตชิลูกบอลคริสต์มาส - สวนดอกไม้โตชิคริสต์มาส
+        // -------------------------------------------------------------------------
+        const ORNAMENT_SHAPES = [
+            { id: 'round', label: 'ทรงกลม', icon: '🔮' },
+            { id: 'star', label: 'รูปดาว', icon: '⭐' },
+            { id: 'heart', label: 'รูปหัวใจ', icon: '💗' },
+            { id: 'teardrop', label: 'หยดน้ำ', icon: '💧' },
+            { id: 'flower', label: 'ดอกไม้', icon: '🌸' },
+        ];
+
+        const ORNAMENT_COLORS = [
+            { id: 'sakura', name: 'ชมพูซากุระ', c1: '#FFD1E8', c2: '#FF85C0', c3: '#D9468F', text: '#4A042E', glitter: true },
+            { id: 'bubblegum', name: 'ชมพูบับเบิ้ลกัม', c1: '#FF9EC7', c2: '#F43F8E', c3: '#9D174D', text: '#FFFFFF', glitter: false },
+            { id: 'rosegold', name: 'โรสโกลด์กลิตเตอร์', c1: '#FDE2E4', c2: '#E899A8', c3: '#B76E79', text: '#4A1525', glitter: true },
+            { id: 'lavender', name: 'ม่วงลาเวนเดอร์', c1: '#F3E8FF', c2: '#C084FC', c3: '#7E22CE', text: '#3B0764', glitter: true },
+            { id: 'amethyst', name: 'ม่วงอเมทิสต์', c1: '#D8B4FE', c2: '#9333EA', c3: '#4C1D95', text: '#FFFFFF', glitter: false },
+            { id: 'ombre', name: 'ชมพูไล่เฉดม่วง', c1: '#FF9EC7', c2: '#D946EF', c3: '#6B21A8', text: '#FFFFFF', glitter: true },
+            { id: 'pearl', name: 'ขาวมุกประกายชมพู', c1: '#FFFFFF', c2: '#FCE7F3', c3: '#E9D5FF', text: '#581C87', glitter: true },
+        ];
+
+        const ORNAMENT_DECOS = [
+            { id: 'none', label: 'ไม่มี', emoji: '🚫' },
+            { id: 'heart', label: 'หัวใจ', emoji: '💖' },
+            { id: 'star', label: 'ดวงดาว', emoji: '✨' },
+            { id: 'sakura', label: 'ดอกไม้', emoji: '🌸' },
+            { id: 'bow', label: 'โบว์', emoji: '🎀' },
+            { id: 'snowflake', label: 'เกล็ดหิมะ', emoji: '❄️' },
+            { id: 'crown', label: 'มงกุฎ', emoji: '👑' },
+            { id: 'reindeer', label: 'เรนเดียร์', emoji: '🦌' },
+        ];
+
+        // ตำแหน่งจุดแขวนสำรอง 16 จุดบนต้นคริสต์มาส (คิดเป็น % ของกรอบต้นไม้)
+        const TREE_SLOTS = [
+            { id: 1, x: 50, y: 26, label: 'ชั้นบนสุด (กลาง)' },
+            { id: 2, x: 41, y: 36, label: 'ชั้นที่ 2 (ซ้าย)' },
+            { id: 3, x: 59, y: 36, label: 'ชั้นที่ 2 (ขวา)' },
+            { id: 4, x: 50, y: 43, label: 'ชั้นที่ 2 (กลาง)' },
+            { id: 5, x: 33, y: 50, label: 'ชั้นที่ 3 (ซ้ายนอก)' },
+            { id: 6, x: 45, y: 52, label: 'ชั้นที่ 3 (ซ้ายใน)' },
+            { id: 7, x: 56, y: 52, label: 'ชั้นที่ 3 (ขวาใน)' },
+            { id: 8, x: 68, y: 50, label: 'ชั้นที่ 3 (ขวานอก)' },
+            { id: 9, x: 25, y: 65, label: 'ชั้นที่ 4 (ซ้ายริม)' },
+            { id: 10, x: 38, y: 64, label: 'ชั้นที่ 4 (ซ้ายกลาง)' },
+            { id: 11, x: 50, y: 66, label: 'ชั้นที่ 4 (กลาง)' },
+            { id: 12, x: 62, y: 64, label: 'ชั้นที่ 4 (ขวากลาง)' },
+            { id: 13, x: 75, y: 65, label: 'ชั้นที่ 4 (ขวาริม)' },
+            { id: 14, x: 22, y: 77, label: 'ฐานล่าง (ซ้าย)' },
+            { id: 15, x: 50, y: 78, label: 'ฐานล่าง (กลาง)' },
+            { id: 16, x: 78, y: 77, label: 'ฐานล่าง (ขวา)' },
+        ];
+
+        // ลูกบอลเริ่มต้น 5 ลูกในสวนดอกไม้โตชิพร้อมพิกัด posX, posY
+        const DEFAULT_SEED_ORNAMENTS = [
+            {
+                id: 'seed-1',
+                name: 'โตชิ (Toshi)',
+                wish: 'ยินดีต้อนรับสู่สวนดอกไม้โตชิคริสต์มาส! ขอให้ทุกคนมีความสุข สมหวัง และอบอุ่นหัวใจตลอดปีใหม่นี้นะครับ 🌸✨',
+                shape: 'flower',
+                colorId: 'sakura',
+                decoId: 'heart',
+                decoSize: 24,
+                decoLayout: 'ring',
+                posX: 50,
+                posY: 26,
+                likes: 18,
+                createdAt: Date.now() - 500000,
+                isSeed: true
+            },
+            {
+                id: 'seed-2',
+                name: 'เจ้าหญิงซากุระ',
+                wish: 'ขอให้ความรักเบ่งบานเหมือนดอกซากุระในคืนคริสต์มาส มีแต่รอยยิ้มและเรื่องราวดีๆ เข้ามาในชีวิต 💖',
+                shape: 'heart',
+                colorId: 'rosegold',
+                decoId: 'crown',
+                decoSize: 26,
+                decoLayout: 'topBottom',
+                posX: 60,
+                posY: 37,
+                likes: 12,
+                createdAt: Date.now() - 400000,
+                isSeed: true
+            },
+            {
+                id: 'seed-3',
+                name: 'คุณดวงดาว',
+                wish: 'ขอให้ปีหน้าเป็นปีที่เปล่งประกาย สุขภาพแข็งแรง การงานราบรื่น และได้ไปเที่ยวในที่ที่อยากไป ⭐',
+                shape: 'star',
+                colorId: 'lavender',
+                decoId: 'star',
+                decoSize: 22,
+                decoLayout: 'ring',
+                posX: 35,
+                posY: 50,
+                likes: 9,
+                createdAt: Date.now() - 300000,
+                isSeed: true
+            },
+            {
+                id: 'seed-4',
+                name: 'น้องโบว์ชมพู',
+                wish: 'Merry Christmas! ขอให้ครอบครัวและเพื่อนๆ ทุกคนปลอดภัย มีความสุขมากๆ ในทุกๆ วันนะคะ 🎀',
+                shape: 'round',
+                colorId: 'ombre',
+                decoId: 'bow',
+                decoSize: 26,
+                decoLayout: 'topBottom',
+                posX: 67,
+                posY: 51,
+                likes: 14,
+                createdAt: Date.now() - 200000,
+                isSeed: true
+            },
+            {
+                id: 'seed-5',
+                name: 'เรนเดียร์น้อย',
+                wish: 'ขอให้คำอธิษฐานของทุกคนที่แขวนอยู่บนต้นไม้ต้นนี้เป็นจริงทุกประการเลยนะ! 🦌❄️',
+                shape: 'teardrop',
+                colorId: 'pearl',
+                decoId: 'snowflake',
+                decoSize: 22,
+                decoLayout: 'ring',
+                posX: 50,
+                posY: 66,
+                likes: 11,
+                createdAt: Date.now() - 100000,
+                isSeed: true
+            }
+        ];
+
+        // -------------------------------------------------------------------------
+        // 2. สถานะของแอปพลิเคชัน (Application State)
+        // -------------------------------------------------------------------------
+        let allOrnaments = [];
+        let filteredOrnaments = [];
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 16;
+        let searchQuery = '';
+        let activeDetailOrnament = null;
+        let soundEnabled = true;
+
+        // สถานะโหมดลากวางตำแหน่งบนต้นไม้ (Drag & Drop Placement Mode)
+        let isPlacementMode = false;
+        let pendingOrnament = null;
+        let isDraggingOrnament = false;
+
+        // สถานะตัวออกแบบลูกบอล
+        let customState = {
+            shape: 'round',
+            colorId: 'sakura',
+            decoId: 'heart',
+            decoSize: 22,
+            decoLayout: 'ring',
+            name: '',
+            wish: '',
+            posX: 50,
+            posY: 45
+        };
+
+        // สถานะ Firebase
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let appId = 'toshi-christmas-garden';
+        let useFallbackMemory = false;
+        let localSeedLikes = {};
+
+        // -------------------------------------------------------------------------
+        // 3. ระบบเสียงกระดิ่งคริสต์มาสด้วย Tone.js (Synthesized Chimes)
+        // -------------------------------------------------------------------------
+        function playChimeSound(notes = ['E5', 'G#5', 'B5', 'E6']) {
+            if (!soundEnabled || typeof Tone === 'undefined') return;
+            try {
+                if (Tone.context.state !== 'running') {
+                    Tone.start();
+                }
+                const synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 1.2 }
+                }).toDestination();
+                synth.volume.value = -12;
+                const now = Tone.now();
+                notes.forEach((note, idx) => {
+                    synth.triggerAttackRelease(note, '8n', now + idx * 0.09);
+                });
+            } catch (e) {
+                // ข้ามหากเบราว์เซอร์บล็อกเสียงอัตโนมัติ
+            }
+        }
+
+        window.toggleSound = function () {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                label.textContent = 'เสียงกระดิ่ง';
+                playChimeSound(['C6', 'E6']);
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                label.textContent = 'ปิดเสียง';
+            }
+            lucide.createIcons();
+        };
+
+        // -------------------------------------------------------------------------
+        // 4. ฟังก์ชันสร้าง SVG ลูกบอลคริสต์มาส (ไม่มีชื่อในตัวลูกบอล โชว์ลวดลายเต็มใบ)
+        // -------------------------------------------------------------------------
+        function generateOrnamentSVG(data, uidSuffix = '') {
+            const colorObj = ORNAMENT_COLORS.find(c => c.id === data.colorId) || ORNAMENT_COLORS[0];
+            const decoObj = ORNAMENT_DECOS.find(d => d.id === data.decoId) || ORNAMENT_DECOS[0];
+            const gradId = `ornGrad_${data.id || 'preview'}_${uidSuffix}`;
+            const clipId = `ornClip_${data.id || 'preview'}_${uidSuffix}`;
+
+            // เส้นสายแขวนและจุกมงกุฎด้านบน
+            const hangerTop = `
+                <line x1="60" y1="0" x2="60" y2="20" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round"/>
+                <circle cx="60" cy="18" r="4" fill="none" stroke="#FDE68A" stroke-width="2"/>
+                <rect x="51" y="20" width="18" height="8" rx="2" fill="#FDE68A" stroke="#D97706" stroke-width="1"/>
+            `;
+
+            // Path ของรูปทรงต่างๆ (ศูนย์กลางประมาณ x=60, y=76)
+            let shapePath = '';
+            if (data.shape === 'round') {
+                shapePath = `<circle cx="60" cy="76" r="46" />`;
+            } else if (data.shape === 'star') {
+                shapePath = `<polygon points="60,24 74,54 108,58 83,81 90,115 60,98 30,115 37,81 12,58 46,54" stroke-linejoin="round" />`;
+            } else if (data.shape === 'heart') {
+                shapePath = `<path d="M60,118 C60,118 14,88 14,55 C14,36 29,26 44,26 C53,26 58,32 60,37 C62,32 67,26 76,26 C91,26 106,36 106,55 C106,88 60,118 60,118 Z" />`;
+            } else if (data.shape === 'teardrop') {
+                shapePath = `<path d="M60,25 C60,25 98,64 98,90 C98,111 81,124 60,124 C39,124 22,111 22,90 C22,64 60,25 60,25 Z" />`;
+            } else if (data.shape === 'flower') {
+                shapePath = `<path d="M60,26 C72,26 78,38 74,47 C84,42 96,48 96,60 C96,70 87,76 79,76 C87,82 91,95 82,104 C74,112 63,107 60,100 C57,107 46,112 38,104 C29,95 33,82 41,76 C33,76 24,70 24,60 C24,48 36,42 46,47 C42,38 48,26 60,26 Z" />`;
+            }
+
+            // เอฟเฟกต์กลิตเตอร์จุดวิบวับบนผิวลูกบอล
+            const glitterDots = colorObj.glitter ? `
+                <g fill="#FFFFFF" opacity="0.7">
+                    <circle cx="42" cy="52" r="1.6"/>
+                    <circle cx="78" cy="56" r="1.8"/>
+                    <circle cx="38" cy="92" r="1.5"/>
+                    <circle cx="82" cy="90" r="1.7"/>
+                    <circle cx="52" cy="105" r="1.4"/>
+                    <circle cx="68" cy="44" r="1.6"/>
+                    <circle cx="60" cy="76" r="1.5"/>
+                </g>
+            ` : '';
+
+            // ไอคอนสติกเกอร์ตกแต่งวางกลางลูกบอลอย่างสวยงามเต็มพื้นที่ (ไม่มีป้ายชื่อบังแล้ว)
+            let decoElements = '';
+            const size = Number(data.decoSize) || 22;
+            if (decoObj.id !== 'none') {
+                const layout = data.decoLayout || 'ring';
+                if (layout === 'ring') {
+                    decoElements = `
+                        <text x="60" y="52" font-size="${size * 0.9}" text-anchor="middle" dominant-baseline="central">${decoObj.emoji}</text>
+                        <text x="60" y="100" font-size="${size * 0.9}" text-anchor="middle" dominant-baseline="central">${decoObj.emoji}</text>
+                        <text x="36" y="76" font-size="${size * 0.9}" text-anchor="middle" dominant-baseline="central">${decoObj.emoji}</text>
+                        <text x="84" y="76" font-size="${size * 0.9}" text-anchor="middle" dominant-baseline="central">${decoObj.emoji}</text>
+                    `;
+                } else if (layout === 'topBottom') {
+                    decoElements = `
+                        <text x="60" y="56" font-size="${size * 1.1}" text-anchor="middle" dominant-baseline="central">${decoObj.emoji}</text>
+                        <text x="60" y="96" font-size="${size * 1.1}" text-anchor="middle" dominant-baseline="central">${decoObj.emoji}</text>
+                    `;
+                } else {
+                    decoElements = `
+                        <text x="60" y="76" font-size="${size * 1.45}" text-anchor="middle" dominant-baseline="central">${decoObj.emoji}</text>
+                    `;
+                }
+            }
+
+            return `
+                <svg viewBox="0 0 120 132" class="w-full h-full overflow-visible drop-shadow-[0_6px_12px_rgba(0,0,0,0.45)]">
+                    <defs>
+                        <radialGradient id="${gradId}" cx="35%" cy="30%" r="70%">
+                            <stop offset="0%" stop-color="${colorObj.c1}"/>
+                            <stop offset="55%" stop-color="${colorObj.c2}"/>
+                            <stop offset="100%" stop-color="${colorObj.c3}"/>
+                        </radialGradient>
+                        <clipPath id="${clipId}">
+                            ${shapePath}
+                        </clipPath>
+                    </defs>
+                    
+                    ${hangerTop}
+
+                    <!-- ตัวลูกบอลหลัก -->
+                    <g fill="url(#${gradId})" stroke="rgba(255,255,255,0.75)" stroke-width="2">
+                        ${shapePath}
+                    </g>
+
+                    <!-- แสงสะท้อนเงาแก้วและสติกเกอร์ตกแต่งบนตัวลูกบอล -->
+                    <g clip-path="url(#${clipId})">
+                        <ellipse cx="42" cy="48" rx="14" ry="8" transform="rotate(-32 42 48)" fill="rgba(255,255,255,0.45)"/>
+                        ${glitterDots}
+                        ${decoElements}
+                    </g>
+                </svg>
+            `;
+        }
+
+        // สร้างป้ายชื่อแคปซูลโปร่งแสงเรืองแสงสีชมพู-ทองสำหรับวางด้านล่างใต้ลูกบอล
+        function generateNameTagHTML(name) {
+            const safeName = escapeHTML((name || 'ชื่อของคุณ').trim());
+            return `
+                <div class="mt-0.5 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-[#2D1346]/90 via-[#581C87]/90 to-[#4C1D95]/90 border border-pink-300/75 shadow-[0_2px_10px_rgba(255,158,199,0.55)] backdrop-blur-md max-w-[115px] sm:max-w-[130px]">
+                    <p class="text-[10px] sm:text-[11px] font-bold font-cute text-pink-100 truncate text-center leading-tight tracking-wide drop-shadow">
+                        ${safeName}
+                    </p>
+                </div>
+            `;
+        }
+
+        function escapeHTML(str) {
+            return str.replace(/[&<>"']/g, function (m) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+            });
+        }
+
+        // -------------------------------------------------------------------------
+        // 5. การจำกัดขอบเขตให้อยู่ภายในทรงพุ่มต้นคริสต์มาส (Tree Bounds Clamping)
+        // -------------------------------------------------------------------------
+        function clampToTreeBounds(xPercent, yPercent) {
+            // ขอบเขตแนวตั้ง (Y): ยอดต้นไม้ประมาณ 17% ถึงฐานพุ่มล่าง 82%
+            const clampedY = Math.max(17, Math.min(82, yPercent));
+            // คำนวณความกว้างครึ่งหนึ่งของพุ่มต้นไม้ ณ ระดับความสูง Y (ทรงสามเหลี่ยมขยายออกด้านล่าง)
+            const progress = (clampedY - 17) / (82 - 17); // 0 ที่ยอด -> 1 ที่ฐาน
+            const halfWidth = 8 + progress * 31; // ยอดกว้าง ±8%, ฐานกว้าง ±39%
+            const minX = 50 - halfWidth;
+            const maxX = 50 + halfWidth;
+            const clampedX = Math.max(minX, Math.min(maxX, xPercent));
+            return {
+                x: Number(clampedX.toFixed(2)),
+                y: Number(clampedY.toFixed(2))
+            };
+        }
+
+        // -------------------------------------------------------------------------
+        // 6. การเรนเดอร์ลูกบอลทั้งหมด + ลูกบอลที่กำลังลากวางขึ้นบนต้นคริสต์มาสโตชิ
+        // -------------------------------------------------------------------------
+        function renderTreeOrnaments() {
+            const container = document.getElementById('ornaments-container');
+            container.innerHTML = '';
+
+            // กรองข้อมูลตามคำค้นหา
+            filteredOrnaments = allOrnaments.filter(item => {
+                if (!searchQuery) return true;
+                const q = searchQuery.toLowerCase();
+                return (item.name && item.name.toLowerCase().includes(q)) ||
+                       (item.wish && item.wish.toLowerCase().includes(q));
+            });
+
+            const totalPages = Math.max(1, Math.ceil(filteredOrnaments.length / ITEMS_PER_PAGE));
+            if (currentPage > totalPages) currentPage = totalPages;
+
+            // อัปเดตตัวเลขหน้าและ Badge
+            document.getElementById('total-count-badge').textContent = allOrnaments.length;
+            document.getElementById('current-page-text').textContent = currentPage;
+            document.getElementById('total-pages-text').textContent = totalPages;
+            document.getElementById('prev-page-btn').disabled = currentPage <= 1;
+            document.getElementById('next-page-btn').disabled = currentPage >= totalPages;
+
+            const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+            const pageItems = filteredOrnaments.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
+            // เรนเดอร์ลูกบอลที่บันทึกแล้วทั้งหมด
+            pageItems.forEach((orn, idx) => {
+                // ใช้พิกัด posX, posY ที่ผู้ใช้ลากวางไว้ หรือดึงจาก slotIndex สำรอง
+                let posX, posY;
+                if (typeof orn.posX === 'number' && typeof orn.posY === 'number') {
+                    posX = orn.posX;
+                    posY = orn.posY;
+                } else {
+                    const fallbackSlot = TREE_SLOTS[idx % TREE_SLOTS.length];
+                    posX = fallbackSlot.x;
+                    posY = fallbackSlot.y;
+                }
+
+                const wrapper = document.createElement('button');
+                wrapper.type = 'button';
+                wrapper.setAttribute('aria-label', `ลูกบอลของ ${orn.name}`);
+                const swayDuration = (3.4 + (idx % 5) * 0.45).toFixed(2);
+                const swayDelay = ((idx % 4) * 0.4).toFixed(2);
+
+                wrapper.className = `ornament-hanger ${isPlacementMode ? 'pointer-events-none opacity-65' : 'pointer-events-auto cursor-pointer'} absolute -translate-x-1/2 -translate-y-[18%] flex flex-col items-center focus:outline-none group`;
+                wrapper.style.left = `${posX}%`;
+                wrapper.style.top = `${posY}%`;
+                wrapper.style.animation = `sway ${swayDuration}s ease-in-out ${swayDelay}s infinite`;
+
+                wrapper.innerHTML = `
+                    <div class="w-12 h-14 sm:w-[62px] sm:h-[70px] transition-transform duration-300 group-hover:scale-120">
+                        ${generateOrnamentSVG(orn, `tree_${idx}`)}
+                    </div>
+                    <!-- ป้ายชื่อใต้ลูกบอล -->
+                    ${generateNameTagHTML(orn.name)}
+                    <!-- Tooltip เมื่อนำเมาส์ชี้ -->
+                    <div class="opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none absolute -top-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-[#240D3D]/95 border border-pink-300/60 text-pink-100 text-[11px] px-2.5 py-0.5 rounded-full shadow-lg z-50">
+                        💌 คลิกอ่านคำขอพร
+                    </div>
+                `;
+
+                wrapper.addEventListener('click', () => {
+                    if (!isPlacementMode) openWishDetailModal(orn);
+                });
+                container.appendChild(wrapper);
+            });
+
+            // หากอยู่ในโหมดเลือกตำแหน่งแขวน (Placement Mode) ให้แสดงลูกบอลที่ลากวางได้
+            if (isPlacementMode && pendingOrnament) {
+                const draggableEl = document.createElement('div');
+                draggableEl.id = 'draggable-pending-ornament';
+                draggableEl.className = 'pointer-events-auto absolute -translate-x-1/2 -translate-y-[18%] flex flex-col items-center cursor-grab active:cursor-grabbing z-50 select-none touch-none';
+                draggableEl.style.left = `${pendingOrnament.posX}%`;
+                draggableEl.style.top = `${pendingOrnament.posY}%`;
+
+                draggableEl.innerHTML = `
+                    <!-- วงแหวนแสงนำทางให้รู้ว่าลากได้ -->
+                    <div class="relative flex flex-col items-center">
+                        <div class="absolute -inset-3 rounded-full bg-pink-400/35 blur-md animate-ping pointer-events-none"></div>
+                        <div class="absolute -inset-2 rounded-full border-2 border-dashed border-amber-200 animate-spin pointer-events-none" style="animation-duration: 8s;"></div>
+                        <div class="w-14 h-16 sm:w-[70px] sm:h-[80px] relative z-10 scale-110 drop-shadow-[0_0_16px_rgba(255,214,236,1)]">
+                            ${generateOrnamentSVG(pendingOrnament, 'dragging')}
+                        </div>
+                        <div class="relative z-10">
+                            ${generateNameTagHTML(pendingOrnament.name)}
+                        </div>
+                        <span class="mt-1 px-2 py-0.5 rounded-full bg-amber-300 text-purple-950 text-[10px] font-bold shadow">
+                            ลากย้ายจุดได้ ✥
+                        </span>
+                    </div>
+                `;
+
+                // ผูก Event เริ่มลากทั้งเมาส์และสัมผัส (Pointer Events)
+                draggableEl.addEventListener('pointerdown', (e) => {
+                    e.stopPropagation();
+                    isDraggingOrnament = true;
+                    draggableEl.setPointerCapture(e.pointerId);
+                });
+
+                container.appendChild(draggableEl);
+            }
+        }
+
+        // ตั้งค่าระบบลากวาง (Drag & Drop) และแตะเลือกจุดบนพื้นที่ต้นไม้
+        function initTreeDragAndDrop() {
+            const treeStage = document.getElementById('tree-stage');
+
+            function updatePendingPositionFromClientXY(clientX, clientY) {
+                if (!isPlacementMode || !pendingOrnament) return;
+                const rect = treeStage.getBoundingClientRect();
+                const rawX = ((clientX - rect.left) / rect.width) * 100;
+                const rawY = ((clientY - rect.top) / rect.height) * 100;
+                const clamped = clampToTreeBounds(rawX, rawY);
+
+                pendingOrnament.posX = clamped.x;
+                pendingOrnament.posY = clamped.y;
+
+                const draggableEl = document.getElementById('draggable-pending-ornament');
+                if (draggableEl) {
+                    draggableEl.style.left = `${clamped.x}%`;
+                    draggableEl.style.top = `${clamped.y}%`;
+                }
+            }
+
+            // แตะตรงไหนบนต้นไม้ ลูกบอลก็ย้ายไปตรงนั้นทันที
+            treeStage.addEventListener('pointerdown', (e) => {
+                if (!isPlacementMode) return;
+                isDraggingOrnament = true;
+                updatePendingPositionFromClientXY(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('pointermove', (e) => {
+                if (!isPlacementMode || !isDraggingOrnament) return;
+                updatePendingPositionFromClientXY(e.clientX, e.clientY);
+            });
+
+            window.addEventListener('pointerup', () => {
+                if (isDraggingOrnament) {
+                    isDraggingOrnament = false;
+                }
+            });
+        }
+
+        window.changeTreePage = function (delta) {
+            currentPage += delta;
+            renderTreeOrnaments();
+        };
+
+        window.handleSearch = function (val) {
+            searchQuery = val.trim();
+            currentPage = 1;
+            renderTreeOrnaments();
+        };
+
+        // -------------------------------------------------------------------------
+        // 7. การควบคุมหน้าต่างออกแบบลูกบอล (Creator Modal Controls)
+        // -------------------------------------------------------------------------
+        function initCreatorUI() {
+            // 1. รูปทรง
+            const shapeBox = document.getElementById('shape-options');
+            shapeBox.innerHTML = ORNAMENT_SHAPES.map(s => `
+                <button type="button" onclick="updateCustomState('shape', '${s.id}')" id="shape-btn-${s.id}"
+                    class="flex flex-col items-center justify-center p-2 rounded-xl border-2 transition text-xs font-medium ${customState.shape === s.id ? 'border-pink-500 bg-pink-100 text-pink-900 shadow-sm' : 'border-pink-200/80 bg-white text-slate-600 hover:bg-pink-50'}">
+                    <span class="text-lg mb-0.5">${s.icon}</span>
+                    <span>${s.label}</span>
+                </button>
+            `).join('');
+
+            // 2. สี
+            const colorBox = document.getElementById('color-options');
+            colorBox.innerHTML = ORNAMENT_COLORS.map(c => `
+                <button type="button" onclick="updateCustomState('colorId', '${c.id}')" id="color-btn-${c.id}" title="${c.name}"
+                    class="h-10 rounded-xl border-2 transition flex items-center justify-center shadow-sm ${customState.colorId === c.id ? 'border-purple-900 scale-105 ring-2 ring-pink-400' : 'border-white hover:scale-105'}"
+                    style="background: linear-gradient(135deg, ${c.c1}, ${c.c2}, ${c.c3});">
+                    ${customState.colorId === c.id ? '<span class="text-xs font-bold drop-shadow" style="color:' + c.text + '">✓</span>' : ''}
+                </button>
+            `).join('');
+
+            // 3. สติกเกอร์ตกแต่ง
+            const decoBox = document.getElementById('deco-options');
+            decoBox.innerHTML = ORNAMENT_DECOS.map(d => `
+                <button type="button" onclick="updateCustomState('decoId', '${d.id}')" id="deco-btn-${d.id}"
+                    class="flex flex-col items-center justify-center py-1.5 px-1 rounded-xl border transition text-[11px] ${customState.decoId === d.id ? 'border-pink-500 bg-pink-100 text-pink-900 font-semibold' : 'border-pink-200/70 bg-white text-slate-600 hover:bg-pink-50'}">
+                    <span class="text-base">${d.emoji}</span>
+                    <span class="truncate w-full text-center">${d.label}</span>
+                </button>
+            `).join('');
+
+            updatePreviewOrnament();
+        }
+
+        window.updateCustomState = function (key, value) {
+            customState[key] = value;
+            if (key === 'shape' || key === 'colorId' || key === 'decoId') {
+                initCreatorUI();
+            } else if (key === 'decoLayout') {
+                ['ring', 'topBottom', 'single'].forEach(mode => {
+                    const btn = document.getElementById(`layout-${mode === 'topBottom' ? 'tb' : mode}-btn`);
+                    if (btn) {
+                        btn.className = mode === value
+                            ? 'px-2.5 py-1 rounded-lg text-xs font-medium bg-pink-500 text-white transition'
+                            : 'px-2.5 py-1 rounded-lg text-xs font-medium bg-white text-purple-900 border border-pink-200 transition';
+                    }
+                });
+                updatePreviewOrnament();
+            } else {
+                updatePreviewOrnament();
+            }
+        };
+
+        function updatePreviewOrnament() {
+            const previewBox = document.getElementById('ornament-preview-box');
+            previewBox.innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="w-36 h-40">
+                        ${generateOrnamentSVG({ id: 'live_preview', ...customState }, 'modal')}
+                    </div>
+                    ${generateNameTagHTML(customState.name)}
+                </div>
+            `;
+        }
+
+        window.openCreatorModal = function () {
+            if (isPlacementMode) cancelPlacementMode();
+            document.getElementById('form-error-box').classList.add('hidden');
+            initCreatorUI();
+            const modal = document.getElementById('creator-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeCreatorModal = function () {
+            const modal = document.getElementById('creator-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // -------------------------------------------------------------------------
+        // 8. เข้าสู่โหมดลากวางตำแหน่ง & บันทึกลง Firebase Firestore สาธารณะ
+        // -------------------------------------------------------------------------
+        window.startPlacementMode = function () {
+            const nameVal = document.getElementById('owner-name-input').value.trim();
+            const wishVal = document.getElementById('wish-text-input').value.trim();
+            const errorBox = document.getElementById('form-error-box');
+
+            if (!nameVal) {
+                errorBox.textContent = '🌸 กรุณากรอกชื่อของคุณที่จะแสดงเป็นป้ายชื่อใต้ลูกบอลด้วยนะ';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (!wishVal) {
+                errorBox.textContent = '✨ กรุณาเขียนคำขอพรหรือคำอวยพรคริสต์มาสก่อนเลือกจุดแขวนนะ';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            errorBox.classList.add('hidden');
+
+            // เตรียมข้อมูลลูกบอลชั่วคราวสำหรับลากวางบนต้นไม้
+            const randomOffsetX = Math.floor(Math.random() * 24) - 12; // -12% ถึง +12%
+            const randomOffsetY = Math.floor(Math.random() * 20) + 38; // 38% ถึง 58%
+            const startPos = clampToTreeBounds(50 + randomOffsetX, randomOffsetY);
+
+            pendingOrnament = {
+                name: nameVal,
+                wish: wishVal,
+                shape: customState.shape,
+                colorId: customState.colorId,
+                decoId: customState.decoId,
+                decoSize: Number(customState.decoSize),
+                decoLayout: customState.decoLayout,
+                posX: startPos.x,
+                posY: startPos.y
+            };
+
+            isPlacementMode = true;
+            currentPage = 1;
+            searchQuery = '';
+            document.getElementById('search-input').value = '';
+
+            closeCreatorModal();
+            document.getElementById('placement-banner').classList.remove('hidden');
+            lucide.createIcons();
+            renderTreeOrnaments();
+            playChimeSound(['E5', 'B5']);
+
+            // เลื่อนหน้าจอไปที่ต้นคริสต์มาสอัตโนมัติ
+            document.getElementById('tree-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        };
+
+        window.cancelPlacementMode = function () {
+            isPlacementMode = false;
+            pendingOrnament = null;
+            document.getElementById('placement-banner').classList.add('hidden');
+            renderTreeOrnaments();
+            openCreatorModal();
+        };
+
+        window.confirmAndSavePlacement = async function () {
+            if (!pendingOrnament) return;
+
+            const confirmBtn = document.getElementById('confirm-placement-btn');
+            confirmBtn.disabled = true;
+            confirmBtn.innerHTML = `<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div><span>กำลังบันทึก...</span>`;
+
+            const newOrnamentPayload = {
+                name: pendingOrnament.name,
+                wish: pendingOrnament.wish,
+                shape: pendingOrnament.shape,
+                colorId: pendingOrnament.colorId,
+                decoId: pendingOrnament.decoId,
+                decoSize: pendingOrnament.decoSize,
+                decoLayout: pendingOrnament.decoLayout,
+                posX: pendingOrnament.posX,
+                posY: pendingOrnament.posY,
+                likes: 1,
+                createdAtMs: Date.now(),
+                authorId: currentUser ? currentUser.uid : 'guest'
+            };
+
+            try {
+                if (db && currentUser && !useFallbackMemory) {
+                    // RULE 1: บันทึกลงคอลเลกชันสาธารณะ /artifacts/{appId}/public/data/toshi_christmas_ornaments
+                    const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'toshi_christmas_ornaments');
+                    await addDoc(colRef, {
+                        ...newOrnamentPayload,
+                        createdAt: serverTimestamp()
+                    });
+                } else {
+                    allOrnaments.unshift({
+                        id: 'local-' + Date.now(),
+                        ...newOrnamentPayload
+                    });
+                }
+
+                const savedName = pendingOrnament.name;
+
+                // รีเซ็ตสถานะการสร้างและโหมดลากวาง
+                isPlacementMode = false;
+                pendingOrnament = null;
+                document.getElementById('placement-banner').classList.add('hidden');
+                document.getElementById('owner-name-input').value = '';
+                document.getElementById('wish-text-input').value = '';
+                customState.name = '';
+                customState.wish = '';
+
+                renderTreeOrnaments();
+                playChimeSound(['C5', 'E5', 'G5', 'B5', 'C6']);
+                showToast(`🌸 แขวนลูกบอลของ "${savedName}" ในตำแหน่งที่คุณเลือกเรียบร้อยแล้ว!`);
+            } catch (err) {
+                console.error('Error saving ornament:', err);
+                showToast('❌ เกิดข้อผิดพลาดในการบันทึก กรุณาลองกดยืนยันอีกครั้ง');
+            } finally {
+                confirmBtn.disabled = false;
+                confirmBtn.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4"></i><span>ยืนยันการแขวนลูกบอล</span>`;
+                lucide.createIcons();
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // 9. การดูรายละเอียดคำขอพร & กดส่งหัวใจ (Wish Detail & Likes)
+        // -------------------------------------------------------------------------
+        window.openWishDetailModal = function (orn) {
+            activeDetailOrnament = orn;
+            document.getElementById('detail-ornament-preview').innerHTML = `
+                <div class="flex flex-col items-center">
+                    <div class="w-32 h-36">
+                        ${generateOrnamentSVG(orn, 'detail')}
+                    </div>
+                    ${generateNameTagHTML(orn.name)}
+                </div>
+            `;
+            document.getElementById('detail-owner-name').textContent = orn.name;
+            document.getElementById('detail-wish-text').textContent = orn.wish;
+            
+            const likes = orn.isSeed ? (orn.likes + (localSeedLikes[orn.id] || 0)) : (orn.likes || 0);
+            document.getElementById('detail-likes-count').textContent = likes;
+
+            if (orn.createdAtMs) {
+                const d = new Date(orn.createdAtMs);
+                document.getElementById('detail-timestamp').textContent = `แขวนเมื่อ ${d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' })}`;
+            } else {
+                document.getElementById('detail-timestamp').textContent = 'แขวนในสวนดอกไม้โตชิคริสต์มาส';
+            }
+
+            playChimeSound(['G5', 'B5']);
+            const modal = document.getElementById('wish-detail-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeWishDetailModal = function () {
+            const modal = document.getElementById('wish-detail-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeDetailOrnament = null;
+        };
+
+        window.sendHeartToCurrentWish = async function () {
+            if (!activeDetailOrnament) return;
+            const orn = activeDetailOrnament;
+
+            playChimeSound(['E5', 'G#5', 'B5']);
+
+            if (orn.isSeed) {
+                localSeedLikes[orn.id] = (localSeedLikes[orn.id] || 0) + 1;
+                const newCount = orn.likes + localSeedLikes[orn.id];
+                document.getElementById('detail-likes-count').textContent = newCount;
+                showToast(`💖 ส่งหัวใจให้คำขอพรของ "${orn.name}" แล้ว!`);
+                return;
+            }
+
+            try {
+                const countEl = document.getElementById('detail-likes-count');
+                const currentDisplayed = parseInt(countEl.textContent || '0', 10);
+                countEl.textContent = currentDisplayed + 1;
+
+                if (db && currentUser && !useFallbackMemory) {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'toshi_christmas_ornaments', orn.id);
+                    await updateDoc(docRef, {
+                        likes: increment(1)
+                    });
+                } else {
+                    orn.likes = (orn.likes || 0) + 1;
+                }
+                showToast(`💖 ส่งหัวใจให้คำขอพรของ "${orn.name}" แล้ว!`);
+            } catch (e) {
+                console.error('Like error:', e);
+            }
+        };
+
+        // -------------------------------------------------------------------------
+        // 10. สมุดรวมคำขอพรทั้งหมด (All Wishes Modal)
+        // -------------------------------------------------------------------------
+        window.openWishesListModal = function () {
+            const container = document.getElementById('wishes-list-container');
+            container.innerHTML = allOrnaments.map((orn, idx) => {
+                const likes = orn.isSeed ? (orn.likes + (localSeedLikes[orn.id] || 0)) : (orn.likes || 0);
+                return `
+                    <div onclick="closeWishesListModal(); openWishDetailModal(allOrnaments[${idx}])"
+                         class="bg-white/90 hover:bg-white p-3.5 rounded-2xl border border-pink-200 shadow-sm hover:shadow-md transition cursor-pointer flex items-center gap-3.5">
+                        <div class="w-12 h-14 flex-shrink-0">
+                            ${generateOrnamentSVG(orn, `list_${idx}`)}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <h4 class="font-bold text-purple-950 font-cute text-sm truncate">${escapeHTML(orn.name)}</h4>
+                                <span class="text-xs bg-pink-100 text-pink-700 px-2 py-0.5 rounded-full font-semibold flex-shrink-0">
+                                    💖 ${likes}
+                                </span>
+                            </div>
+                            <p class="text-xs text-slate-600 line-clamp-2 mt-1">${escapeHTML(orn.wish)}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            window.allOrnaments = allOrnaments;
+
+            const modal = document.getElementById('wishes-list-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeWishesListModal = function () {
+            const modal = document.getElementById('wishes-list-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'glass-pink text-white px-4 py-3 rounded-2xl text-xs sm:text-sm font-medium shadow-xl border border-pink-300/50 flex items-center gap-2 animate-[fadeIn_0.2s_ease-out]';
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.4s ease';
+                setTimeout(() => toast.remove(), 400);
+            }, 3500);
+        }
+
+        // -------------------------------------------------------------------------
+        // 11. ระบบเชื่อมต่อ Firebase Auth & Realtime Firestore Snapshot
+        // -------------------------------------------------------------------------
+        async function initFirebaseRealtime() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error('No Firebase config provided');
+                }
+                appId = typeof __app_id !== 'undefined' ? __app_id : 'toshi-christmas-garden';
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                currentUser = auth.currentUser;
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                });
+
+                if (!currentUser) return;
+
+                const ornamentsCol = collection(db, 'artifacts', appId, 'public', 'data', 'toshi_christmas_ornaments');
+                onSnapshot(ornamentsCol, (snapshot) => {
+                    const fetched = [];
+                    snapshot.forEach((docSnap) => {
+                        const data = docSnap.data();
+                        fetched.push({
+                            id: docSnap.id,
+                            ...data,
+                            createdAtMs: data.createdAt?.toMillis ? data.createdAt.toMillis() : (data.createdAtMs || 0)
+                        });
+                    });
+
+                    fetched.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+
+                    allOrnaments = [...fetched, ...DEFAULT_SEED_ORNAMENTS];
+                    document.getElementById('loading-overlay').classList.add('hidden');
+                    renderTreeOrnaments();
+                }, (error) => {
+                    console.error('Firestore snapshot error:', error);
+                    useFallbackMemory = true;
+                    allOrnaments = [...DEFAULT_SEED_ORNAMENTS];
+                    document.getElementById('loading-overlay').classList.add('hidden');
+                    renderTreeOrnaments();
+                });
+
+            } catch (err) {
+                console.warn('Running in standalone preview mode:', err);
+                useFallbackMemory = true;
+                allOrnaments = [...DEFAULT_SEED_ORNAMENTS];
+                document.getElementById('loading-overlay').classList.add('hidden');
+                renderTreeOrnaments();
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 12. เอฟเฟกต์หิมะสีชมพู กลีบดอกซากุระเรืองแสง และ Bokeh พื้นหลัง (Canvas)
+        // -------------------------------------------------------------------------
+        function initGardenParticles() {
+            const canvas = document.getElementById('garden-particles');
+            const ctx = canvas.getContext('2d');
+            let width = canvas.width = window.innerWidth;
+            let height = canvas.height = window.innerHeight;
+
+            window.addEventListener('resize', () => {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            });
+
+            const particles = [];
+            const count = Math.min(75, Math.floor((width * height) / 14000));
+
+            for (let i = 0; i < count; i++) {
+                const typeRoll = Math.random();
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: typeRoll > 0.8 ? (Math.random() * 14 + 6) : (Math.random() * 3.5 + 1.5),
+                    speedY: Math.random() * 0.8 + 0.25,
+                    speedX: (Math.random() - 0.5) * 0.6,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.03,
+                    type: typeRoll > 0.8 ? 'bokeh' : (typeRoll > 0.45 ? 'petal' : 'snow'),
+                    color: ['#FFD1E8', '#F472B6', '#E879F9', '#C084FC', '#FFF0F8'][Math.floor(Math.random() * 5)],
+                    alpha: Math.random() * 0.55 + 0.2
+                });
+            }
+
+            function animateParticles() {
+                ctx.clearRect(0, 0, width, height);
+                for (const p of particles) {
+                    p.y += p.speedY;
+                    p.x += p.speedX + Math.sin(p.angle) * 0.35;
+                    p.angle += p.spin;
+
+                    if (p.y > height + 20) {
+                        p.y = -20;
+                        p.x = Math.random() * width;
+                    }
+                    if (p.x > width + 20) p.x = -20;
+                    if (p.x < -20) p.x = width + 20;
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.angle);
+
+                    if (p.type === 'bokeh') {
+                        const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, p.radius);
+                        grad.addColorStop(0, p.color);
+                        grad.addColorStop(1, 'rgba(255, 182, 217, 0)');
+                        ctx.fillStyle = grad;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else if (p.type === 'petal') {
+                        ctx.fillStyle = p.color;
+                        ctx.shadowColor = '#FF9EC7';
+                        ctx.shadowBlur = 8;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, p.radius * 1.4, p.radius * 0.75, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        ctx.fillStyle = '#FFE4F0';
+                        ctx.shadowColor = '#E879F9';
+                        ctx.shadowBlur = 6;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, p.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+                requestAnimationFrame(animateParticles);
+            }
+            animateParticles();
+        }
+
+        // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จสมบูรณ์
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initGardenParticles();
+            initTreeDragAndDrop();
+            initFirebaseRealtime();
+        });
+    </script>
+</body>
+</html>
